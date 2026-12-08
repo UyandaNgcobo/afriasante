@@ -1,0 +1,10 @@
+includes/config.local.php
+logs/*
+!logs/.htaccess
+storage/*
+!storage/.htaccess
+.env
+.env.*
+setup.php
+PROJECT_MEMORY.md
+.DS_Store

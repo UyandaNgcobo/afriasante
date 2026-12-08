@@ -1,0 +1,43 @@
+# ── AfriAsante: Apache rules (Xneelo / Apache 2.4) ──
+Options -Indexes -MultiViews
+ServerSignature Off
+DirectoryIndex index.php
+
+# Block config, logs, SQL, dotfiles, backups and framework files
+<FilesMatch "(^\.|\.(sql|log|bak|old|orig|swp|md|example|ini|sh|zip)$|^config\.local\.php$|^composer\.(json|lock)$)">
+    Require all denied
+</FilesMatch>
+<FilesMatch "^\.htaccess$">
+    Require all denied
+</FilesMatch>
+
+# Private folders
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Force HTTPS: enabled once the SSL certificate is active (Xneelo provides free Let's Encrypt)
+  # >>> HTTPS REDIRECT: currently OFF for testing. After SSL is active, delete the leading '#' on the 4 lines below.
+  # RewriteCond %{HTTPS} off
+  # RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  # RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)
+  # RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+  RewriteRule ^(includes|logs|storage)(/|$) - [F,L]
+</IfModule>
+
+# Caching for static assets (URLs carry ?v=timestamp, so this is safe)
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType image/jpeg "access plus 30 days"
+  ExpiresByType image/png "access plus 30 days"
+  ExpiresByType image/webp "access plus 30 days"
+  ExpiresByType image/svg+xml "access plus 30 days"
+  ExpiresByType font/woff2 "access plus 1 year"
+  ExpiresByType text/css "access plus 30 days"
+  ExpiresByType application/javascript "access plus 30 days"
+</IfModule>
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript image/svg+xml application/json
+</IfModule>
+
+
